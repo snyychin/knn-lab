@@ -1,4 +1,7 @@
+import json
 from math import hypot, isfinite
+
+DATA_FILE = "data.json"
 
 
 def read_point(prompt):
@@ -77,9 +80,43 @@ def predict(data, point, k):
     return vote(neighbours(data, point, k))[0]
 
 
+def save_data(data, path):
+    """Сохраняет выборку в JSON."""
+    with open(path, 'w', encoding='utf-8') as file:
+        json.dump(data, file, ensure_ascii=False)
+
+
+def load_data(path):
+    """Загружает корректную выборку или возвращает None."""
+    try:
+        with open(path, encoding='utf-8') as file:
+            raw = json.load(file)
+        if not isinstance(raw, dict) or len(raw) < 2:
+            return None
+        data = {}
+        for label, points in raw.items():
+            if not label.strip() or not isinstance(points, list) or len(points) < 3:
+                return None
+            if any(not isinstance(p, list) or len(p) != 2 or
+                   any(type(v) not in (int, float) or not isfinite(v) for v in p)
+                   for p in points):
+                return None
+            data[label] = [tuple(p) for p in points]
+        return data
+    except (OSError, ValueError, TypeError, OverflowError):
+        return None
+
+
 def main():
     """Диалог и классификация."""
-    data = collect_points()
+    data = load_data(DATA_FILE)
+    if data is not None:
+        total = sum(map(len, data.values()))
+        if input(f'Найдена сохранённая выборка ({total} точек). Использовать? (y/n): ').strip().lower() != 'y':
+            data = None
+    if data is None:
+        data = collect_points()
+        save_data(data, DATA_FILE)
     total = sum(map(len, data.values()))
     print(f'Введено {total} точек, метки классов: {", ".join(sorted(set(data)))}')
     point = read_point('Введите координаты точки неизвестного класса.')

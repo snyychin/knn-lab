@@ -1,6 +1,8 @@
 import json
 from math import hypot, isfinite
 
+DATA_FILE = "data.json"
+
 
 def read_point(prompt):
     """Ввод пары вещественных координат."""
@@ -107,7 +109,14 @@ def load_data(path):
 
 def main():
     """Диалог и классификация."""
-    data = collect_points()
+    data = load_data(DATA_FILE)
+    if data is not None:
+        total = sum(map(len, data.values()))
+        if input(f'Найдена сохранённая выборка ({total} точек). Использовать? (y/n): ').strip().lower() != 'y':
+            data = None
+    if data is None:
+        data = collect_points()
+        save_data(data, DATA_FILE)
     total = sum(map(len, data.values()))
     print(f'Введено {total} точек, метки классов: {", ".join(sorted(set(data)))}')
     point = read_point('Введите координаты точки неизвестного класса.')

@@ -107,6 +107,13 @@ def load_data(path):
         return None
 
 
+def centers(data):
+    """Средние координаты точек каждой метки."""
+    return {label: (sum(p[0] for p in points) / len(points),
+                    sum(p[1] for p in points) / len(points))
+            for label, points in data.items()}
+
+
 def main():
     """Диалог и классификация."""
     data = load_data(DATA_FILE)

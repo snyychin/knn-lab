@@ -126,6 +126,8 @@ def main():
         save_data(data, DATA_FILE)
     total = sum(map(len, data.values()))
     print(f'Введено {total} точек, метки классов: {", ".join(sorted(set(data)))}')
+    for label, (x, y) in centers(data).items():
+        print(f"Центр {label}: ({x:.2f}, {y:.2f})")
     point = read_point('Введите координаты точки неизвестного класса.')
     k = read_k(total)
     print(f'Ближайшие соседи точки {point}:')
